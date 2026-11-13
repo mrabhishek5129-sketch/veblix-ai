@@ -61,12 +61,13 @@ export default function Navbar() {
                   <span>{(session.user as any)?.credits ?? 0}</span>
                 </Link>
 
-                {/* Dashboard — hidden on mobile (bottom nav handles it) */}
+                {/* Dashboard */}
                 <Link
                   href="/dashboard"
-                  className="hidden md:flex items-center space-x-2 px-4 py-2 text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors shadow-sm"
+                  className="flex items-center space-x-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 rounded-lg transition-all shadow-sm"
+                  title="Go to Dashboard"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
+                  <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>Dashboard</span>
                 </Link>
 
