@@ -60,6 +60,7 @@ function BuilderContent() {
   const [currentVersion, setCurrentVersion] = useState<number>(1);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [viewMode, setViewMode] = useState<"preview" | "split" | "code">("split");
+  const [mobileTab, setMobileTab] = useState<"chat" | "preview" | "code">("chat");
   const [loading, setLoading] = useState<boolean>(true);
   const [aiGenerating, setAiGenerating] = useState<boolean>(false);
   const [credits, setCredits] = useState<number>(
@@ -293,24 +294,24 @@ function BuilderContent() {
   return (
     <div className="h-screen flex flex-col bg-[#07080c] text-gray-100 overflow-hidden">
       {/* Top Navbar */}
-      <header className="h-14 border-b border-gray-800/90 bg-[#0a0c13] px-4 flex items-center justify-between flex-shrink-0 z-30">
+      <header className="h-14 border-b border-gray-800/90 bg-[#0a0c13] px-3 sm:px-4 flex items-center justify-between flex-shrink-0 z-30 gap-2">
         {/* Left: Back & Project Title */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1 md:flex-initial">
           <Link
             href="/dashboard"
-            className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
+            className="p-1.5 sm:p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors flex-shrink-0"
             title="Back to Dashboard"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1.5 sm:space-x-2 min-w-0">
             {isEditingTitle ? (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   handleSaveTitle();
                 }}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-1.5 min-w-0"
               >
                 <input
                   type="text"
@@ -319,11 +320,11 @@ function BuilderContent() {
                   value={editedTitle}
                   onChange={(e) => setEditedTitle(e.target.value)}
                   onBlur={handleSaveTitle}
-                  className="bg-gray-800 text-white text-xs font-semibold rounded-lg px-2 py-1 border border-purple-500 focus:outline-none min-w-[140px] max-w-[220px]"
+                  className="bg-gray-800 text-white text-xs font-semibold rounded-lg px-2 py-1 border border-purple-500 focus:outline-none w-28 sm:w-44"
                 />
                 <button
                   type="submit"
-                  className="p-1 text-green-400 hover:text-green-300"
+                  className="p-1 text-green-400 hover:text-green-300 flex-shrink-0"
                   title="Save title"
                 >
                   <Check className="w-3.5 h-3.5" />
@@ -335,23 +336,23 @@ function BuilderContent() {
                   setEditedTitle(project?.title || "");
                   setIsEditingTitle(true);
                 }}
-                className="flex items-center space-x-1.5 cursor-pointer group/title"
+                className="flex items-center space-x-1.5 cursor-pointer group/title min-w-0"
                 title="Click to rename project"
               >
-                <span className="font-bold text-sm text-white tracking-tight group-hover/title:text-purple-300 transition-colors">
+                <span className="font-bold text-xs sm:text-sm text-white tracking-tight truncate max-w-[130px] sm:max-w-[200px] md:max-w-xs group-hover/title:text-purple-300 transition-colors">
                   {project?.title || "AI Website"}
                 </span>
-                <Pencil className="w-3 h-3 text-gray-500 group-hover/title:text-purple-400 opacity-60 group-hover/title:opacity-100 transition-all" />
+                <Pencil className="w-3 h-3 text-gray-500 group-hover/title:text-purple-400 opacity-60 group-hover/title:opacity-100 transition-all flex-shrink-0" />
               </div>
             )}
-            <span className="px-2 py-0.5 rounded-full bg-purple-950/60 border border-purple-500/30 text-purple-300 text-[10px] font-bold">
+            <span className="px-1.5 py-0.5 rounded-full bg-purple-950/60 border border-purple-500/30 text-purple-300 text-[10px] font-bold flex-shrink-0">
               v{currentVersion}
             </span>
           </div>
         </div>
 
-        {/* Center: 3-Way Layout Switcher (Preview vs Split vs Code) */}
-        <div className="flex items-center bg-gray-900/90 p-1 rounded-xl border border-gray-800 space-x-1">
+        {/* Center: 3-Way Layout Switcher (Desktop Only: Preview vs Split vs Code) */}
+        <div className="hidden md:flex items-center bg-gray-900/90 p-1 rounded-xl border border-gray-800 space-x-1">
           <button
             onClick={() => setViewMode("preview")}
             className={`flex items-center space-x-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
@@ -362,7 +363,7 @@ function BuilderContent() {
             title="Full Preview Mode"
           >
             <Eye className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Preview</span>
+            <span>Preview</span>
           </button>
           <button
             onClick={() => setViewMode("split")}
@@ -386,45 +387,85 @@ function BuilderContent() {
             title="Full Code Inspector"
           >
             <Code2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Code</span>
+            <span>Code</span>
           </button>
         </div>
 
         {/* Right: Actions, Deploy, Export & Credits */}
-        <div className="flex items-center space-x-2 sm:space-x-3">
+        <div className="flex items-center space-x-1.5 sm:space-x-2.5 flex-shrink-0">
           <button
             onClick={() => setIsTimelineOpen(true)}
-            className="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-white text-xs font-medium transition-colors"
+            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-white text-xs font-medium transition-colors"
             title="Version History & Rollback"
           >
             <History className="w-3.5 h-3.5 text-purple-400" />
-            <span className="hidden sm:inline">History</span>
+            <span className="hidden sm:inline ml-1.5">History</span>
           </button>
 
           <button
             onClick={() => setIsExportOpen(true)}
-            className="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-white text-xs font-medium transition-colors"
+            className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-300 hover:text-white text-xs font-medium transition-colors"
             title="Download ZIP Archive"
           >
             <Download className="w-3.5 h-3.5 text-blue-400" />
-            <span className="hidden sm:inline">Export</span>
+            <span className="hidden sm:inline ml-1.5">Export</span>
           </button>
 
           <button
             onClick={() => setIsDeployOpen(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-purple-600/30 transition-all hover:scale-105"
+            className="flex items-center space-x-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-purple-600/30 transition-all hover:scale-105"
             title="Deploy Live Website & Generate QR Code"
           >
             <Rocket className="w-3.5 h-3.5 animate-pulse" />
-            <span>Deploy</span>
+            <span className="hidden sm:inline">Deploy</span>
           </button>
 
-          <div className="hidden lg:flex items-center space-x-1.5 px-3 py-1 bg-purple-950/40 border border-purple-500/30 rounded-full text-purple-300 text-xs font-semibold">
+          <div className="flex items-center space-x-1 px-2 sm:px-2.5 py-1 bg-purple-950/40 border border-purple-500/30 rounded-full text-purple-300 text-xs font-semibold">
             <Zap className="w-3.5 h-3.5 fill-purple-400 text-purple-400" />
             <span>{credits}</span>
           </div>
         </div>
       </header>
+
+      {/* Mobile Sub-Header: Segmented Tab Bar (Chat vs Live Preview vs Code) */}
+      <div className="flex md:hidden items-center justify-around bg-[#0c0e17] border-b border-gray-800 px-2 py-1.5 flex-shrink-0 z-20">
+        <button
+          onClick={() => setMobileTab("chat")}
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            mobileTab === "chat"
+              ? "bg-purple-600 text-white shadow-md shadow-purple-900/40"
+              : "text-gray-400 hover:text-white"
+          }`}
+        >
+          <span>💬</span>
+          <span>AI Chat</span>
+        </button>
+        <button
+          onClick={() => setMobileTab("preview")}
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-xl text-xs font-bold transition-all relative ${
+            mobileTab === "preview"
+              ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/40"
+              : "text-gray-400 hover:text-white"
+          }`}
+        >
+          <span>👁️</span>
+          <span>Live Preview</span>
+          {aiGenerating && (
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping absolute top-1 right-2" />
+          )}
+        </button>
+        <button
+          onClick={() => setMobileTab("code")}
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            mobileTab === "code"
+              ? "bg-purple-600 text-white shadow-md shadow-purple-900/40"
+              : "text-gray-400 hover:text-white"
+          }`}
+        >
+          <span>💻</span>
+          <span>Code</span>
+        </button>
+      </div>
 
       {/* Error Alert */}
       {error && (
@@ -442,42 +483,77 @@ function BuilderContent() {
         </div>
       )}
 
-      {/* Main Split-Screen Workspace */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
-        {/* Left: Conversational AI Chat Panel */}
-        <ChatPanel
-          messages={messages}
-          onSendMessage={handleSendMessage}
-          loading={aiGenerating}
-          credits={credits}
-        />
+      {/* Main Responsive Workspace */}
+      <div className="flex-1 overflow-hidden relative">
+        {/* Desktop Layout: Split or Dedicated */}
+        <div className="hidden md:flex h-full w-full overflow-hidden">
+          {/* Left: Chat Panel */}
+          <ChatPanel
+            messages={messages}
+            onSendMessage={handleSendMessage}
+            loading={aiGenerating}
+            credits={credits}
+          />
 
-        {/* Right Area: Depending on ViewMode */}
-        {viewMode === "preview" && (
-          <div className="flex-1 flex flex-col h-full overflow-hidden">
-            <PreviewFrame htmlCode={currentCode} loading={aiGenerating && !currentCode} />
-          </div>
-        )}
-
-        {viewMode === "code" && (
-          <div className="flex-1 flex flex-col h-full overflow-hidden">
-            <CodeViewer code={currentCode} filename="index.html" />
-          </div>
-        )}
-
-        {viewMode === "split" && (
-          <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
-            {/* Center: Live Code Editor */}
-            <div className="w-full lg:w-1/2 h-1/2 lg:h-full overflow-hidden border-b lg:border-b-0 lg:border-r border-gray-800">
-              <CodeViewer code={currentCode} filename="index.html" isSplitView={true} />
-            </div>
-
-            {/* Right: Live Sandboxed Running Website */}
-            <div className="w-full lg:w-1/2 h-1/2 lg:h-full overflow-hidden">
+          {/* Right Area: ViewMode */}
+          {viewMode === "preview" && (
+            <div className="flex-1 flex flex-col h-full overflow-hidden">
               <PreviewFrame htmlCode={currentCode} loading={aiGenerating && !currentCode} />
             </div>
-          </div>
-        )}
+          )}
+
+          {viewMode === "code" && (
+            <div className="flex-1 flex flex-col h-full overflow-hidden">
+              <CodeViewer code={currentCode} filename="index.html" />
+            </div>
+          )}
+
+          {viewMode === "split" && (
+            <div className="flex-1 flex flex-row h-full overflow-hidden">
+              <div className="w-1/2 h-full overflow-hidden border-r border-gray-800">
+                <CodeViewer code={currentCode} filename="index.html" isSplitView={true} />
+              </div>
+              <div className="w-1/2 h-full overflow-hidden">
+                <PreviewFrame htmlCode={currentCode} loading={aiGenerating && !currentCode} />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Mobile Layout: Full-Screen Dedicated View Based on Selected Tab */}
+        <div className="flex md:hidden h-full w-full overflow-hidden relative">
+          {mobileTab === "chat" && (
+            <div className="w-full h-full flex flex-col overflow-hidden relative">
+              <ChatPanel
+                messages={messages}
+                onSendMessage={handleSendMessage}
+                loading={aiGenerating}
+                credits={credits}
+                onViewPreview={() => setMobileTab("preview")}
+              />
+            </div>
+          )}
+
+          {mobileTab === "preview" && (
+            <div className="w-full h-full flex flex-col overflow-hidden relative">
+              <PreviewFrame htmlCode={currentCode} loading={aiGenerating && !currentCode} />
+              {/* Quick Floating Button to Jump Back to Chat */}
+              <button
+                onClick={() => setMobileTab("chat")}
+                className="absolute bottom-4 right-4 z-40 flex items-center space-x-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-xl shadow-purple-950/80 border border-purple-400/30 hover:scale-105 active:scale-95 transition-all"
+              >
+                <span>💬</span>
+                <span>Edit with AI</span>
+              </button>
+            </div>
+          )}
+
+          {mobileTab === "code" && (
+            <div className="w-full h-full flex flex-col overflow-hidden">
+              <CodeViewer code={currentCode} filename="index.html" />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Version Timeline Drawer */}

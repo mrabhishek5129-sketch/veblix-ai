@@ -14,6 +14,7 @@ interface ChatPanelProps {
   onSendMessage: (message: string) => Promise<void>;
   loading: boolean;
   credits: number;
+  onViewPreview?: () => void;
 }
 
 export default function ChatPanel({
@@ -21,6 +22,7 @@ export default function ChatPanel({
   onSendMessage,
   loading,
   credits,
+  onViewPreview,
 }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -56,23 +58,35 @@ export default function ChatPanel({
   return (
     <div className="w-full md:w-96 lg:w-[420px] bg-[#0a0c13] border-r border-gray-800/80 flex flex-col h-full flex-shrink-0">
       {/* Chat Header */}
-      <div className="h-14 border-b border-gray-800/80 px-4 flex items-center justify-between bg-[#0e111a] flex-shrink-0">
-        <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
-            <Sparkles className="w-4 h-4" />
+      <div className="h-12 sm:h-14 border-b border-gray-800/80 px-3 sm:px-4 flex items-center justify-between bg-[#0e111a] flex-shrink-0">
+        <div className="flex items-center space-x-2 sm:space-x-2.5">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-white leading-tight">AI Assistant</h2>
-            <p className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
+            <h2 className="text-xs sm:text-sm font-bold text-white leading-tight">AI Assistant</h2>
+            <p className="text-[10px] sm:text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               Online & Ready
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-1.5 px-2.5 py-1 bg-purple-950/50 border border-purple-500/30 rounded-full text-purple-300 text-xs font-semibold">
-          <Zap className="w-3.5 h-3.5 fill-purple-400 text-purple-400" />
-          <span>{credits}</span>
+        <div className="flex items-center space-x-2">
+          {onViewPreview && (
+            <button
+              type="button"
+              onClick={onViewPreview}
+              className="flex md:hidden items-center space-x-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[11px] font-bold shadow-sm"
+              title="View live running website"
+            >
+              <span>👁️ Live Preview</span>
+            </button>
+          )}
+          <div className="hidden sm:flex items-center space-x-1.5 px-2.5 py-1 bg-purple-950/50 border border-purple-500/30 rounded-full text-purple-300 text-xs font-semibold">
+            <Zap className="w-3.5 h-3.5 fill-purple-400 text-purple-400" />
+            <span>{credits}</span>
+          </div>
         </div>
       </div>
 
@@ -171,8 +185,8 @@ export default function ChatPanel({
           </button>
         </form>
         <div className="flex items-center justify-between mt-2 text-[10px] text-gray-500 px-1">
-          <span>Press Enter to send</span>
-          <span className="text-purple-400">⚡ 5 credits per edit</span>
+          <span className="hidden sm:inline">Press Enter to send</span>
+          <span className="text-purple-400 font-medium">⚡ 5 credits per edit</span>
         </div>
       </div>
     </div>
