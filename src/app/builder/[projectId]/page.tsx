@@ -125,7 +125,7 @@ function BuilderContent() {
           setMessages([
             {
               role: "assistant",
-              content: `🎉 Generated initial website for **${proj.title}**!\n\nCheck out the live code in the middle and live running website on the right. You can ask me to change colors, add sections, or tweak components anytime in chat.`,
+              content: `🎉 Website tayyar ho gayi hai **${proj.title}** ke liye!\n\nAapki running website live generate ho chuki hai. 'Running Page' tab par ya niche button click karke live website test karein. Kisi bhi badlaav ke liye AI Chat me likhein.`,
             },
           ]);
 
@@ -137,6 +137,9 @@ function BuilderContent() {
                 }
               : prev
           );
+
+          // Auto-switch to preview on mobile so user immediately sees their live running website
+          setMobileTab("preview");
         } else {
           setError(data.error || "Failed to generate initial website");
         }
@@ -224,6 +227,9 @@ function BuilderContent() {
               }
             : prev
         );
+
+        // Auto-switch to preview on mobile so the user sees their live changes instantly
+        setMobileTab("preview");
       } else {
         setMessages((prev) => [
           ...prev,
@@ -273,6 +279,9 @@ function BuilderContent() {
               }
             : prev
         );
+
+        // Auto-switch to preview on mobile so the user sees their live changes instantly
+        setMobileTab("preview");
         setIsTimelineOpen(false);
       }
     } catch (err) {
@@ -428,13 +437,13 @@ function BuilderContent() {
       </header>
 
       {/* Mobile Sub-Header: Segmented Tab Bar (Chat vs Live Preview vs Code) */}
-      <div className="flex md:hidden items-center justify-around bg-[#0c0e17] border-b border-gray-800 px-2 py-1.5 flex-shrink-0 z-20">
+      <div className="flex md:hidden items-center justify-around bg-[#0c0e17] border-b border-gray-800 px-2 py-1.5 flex-shrink-0 z-20 gap-1.5">
         <button
           onClick={() => setMobileTab("chat")}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+          className={`flex-1 flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
             mobileTab === "chat"
               ? "bg-purple-600 text-white shadow-md shadow-purple-900/40"
-              : "text-gray-400 hover:text-white"
+              : "text-gray-400 hover:text-white bg-gray-900/40"
           }`}
         >
           <span>💬</span>
@@ -442,24 +451,30 @@ function BuilderContent() {
         </button>
         <button
           onClick={() => setMobileTab("preview")}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-xl text-xs font-bold transition-all relative ${
+          className={`flex-[1.2] flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-bold transition-all relative ${
             mobileTab === "preview"
               ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/40"
-              : "text-gray-400 hover:text-white"
+              : "text-purple-300 hover:text-white bg-purple-950/40 border border-purple-500/20"
           }`}
         >
-          <span>👁️</span>
-          <span>Live Preview</span>
-          {aiGenerating && (
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping absolute top-1 right-2" />
+          {aiGenerating ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-300" />
+              <span>Generating...</span>
+            </>
+          ) : (
+            <>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>👁️ Running Page</span>
+            </>
           )}
         </button>
         <button
           onClick={() => setMobileTab("code")}
-          className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+          className={`flex-[0.7] flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
             mobileTab === "code"
               ? "bg-purple-600 text-white shadow-md shadow-purple-900/40"
-              : "text-gray-400 hover:text-white"
+              : "text-gray-400 hover:text-white bg-gray-900/40"
           }`}
         >
           <span>💻</span>
@@ -537,14 +552,16 @@ function BuilderContent() {
           {mobileTab === "preview" && (
             <div className="w-full h-full flex flex-col overflow-hidden relative">
               <PreviewFrame htmlCode={currentCode} loading={aiGenerating && !currentCode} />
-              {/* Quick Floating Button to Jump Back to Chat */}
-              <button
-                onClick={() => setMobileTab("chat")}
-                className="absolute bottom-4 right-4 z-40 flex items-center space-x-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-xl shadow-purple-950/80 border border-purple-400/30 hover:scale-105 active:scale-95 transition-all"
-              >
-                <span>💬</span>
-                <span>Edit with AI</span>
-              </button>
+              {/* Quick Floating Action Bar to Jump Back to Chat */}
+              <div className="absolute bottom-5 left-0 right-0 z-40 flex justify-center px-4 pointer-events-none">
+                <button
+                  onClick={() => setMobileTab("chat")}
+                  className="pointer-events-auto flex items-center space-x-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-2xl shadow-purple-950 border border-purple-400/40 hover:scale-105 active:scale-95 transition-all"
+                >
+                  <span>💬</span>
+                  <span>AI Chat / Edit Website</span>
+                </button>
+              </div>
             </div>
           )}
 

@@ -25,12 +25,12 @@ export default function PreviewFrame({ htmlCode, loading = false }: PreviewFrame
   const getViewportWidth = () => {
     switch (viewport) {
       case "mobile":
-        return "max-w-[375px] h-[667px] shadow-2xl rounded-3xl border-[8px] border-gray-800";
+        return "w-full md:max-w-[375px] h-full md:h-[667px] md:shadow-2xl md:rounded-3xl md:border-[8px] md:border-gray-800";
       case "tablet":
-        return "max-w-[768px] h-[900px] shadow-2xl rounded-2xl border-[6px] border-gray-800";
+        return "w-full md:max-w-[768px] h-full md:h-[900px] md:shadow-2xl md:rounded-2xl md:border-[6px] md:border-gray-800";
       case "desktop":
       default:
-        return "w-full h-full rounded-xl border border-gray-800/80";
+        return "w-full h-full md:rounded-xl border-0 md:border md:border-gray-800/80";
     }
   };
 
@@ -62,9 +62,9 @@ export default function PreviewFrame({ htmlCode, loading = false }: PreviewFrame
       className="flex-1 flex flex-col bg-[#07080c] h-full overflow-hidden relative"
     >
       {/* Top Preview Controls Toolbar */}
-      <div className="h-12 border-b border-gray-800 px-4 flex items-center justify-between bg-[#0a0c13] flex-shrink-0">
-        {/* Left: Device Mode Switcher */}
-        <div className="flex items-center bg-gray-900/90 p-1 rounded-xl border border-gray-800 space-x-1">
+      <div className="h-10 sm:h-12 border-b border-gray-800 px-3 sm:px-4 flex items-center justify-between bg-[#0a0c13] flex-shrink-0">
+        {/* Left: Device Mode Switcher (Desktop) */}
+        <div className="hidden sm:flex items-center bg-gray-900/90 p-1 rounded-xl border border-gray-800 space-x-1">
           <button
             onClick={() => setViewport("desktop")}
             className={`flex items-center space-x-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all ${
@@ -103,6 +103,12 @@ export default function PreviewFrame({ htmlCode, loading = false }: PreviewFrame
           </button>
         </div>
 
+        {/* Mobile Viewport Header Badge */}
+        <div className="flex sm:hidden items-center space-x-1.5 px-2.5 py-1 bg-emerald-950/50 border border-emerald-500/30 rounded-lg text-emerald-400 text-xs font-semibold">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span>Live Running Page</span>
+        </div>
+
         {/* Center: Live URL Pill */}
         <div className="hidden md:flex items-center space-x-2 px-3 py-1 bg-black/50 border border-gray-800 rounded-lg text-[11px] text-gray-400">
           <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
@@ -110,24 +116,25 @@ export default function PreviewFrame({ htmlCode, loading = false }: PreviewFrame
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-1.5 sm:space-x-2">
           <button
             onClick={() => setRefreshKey((k) => k + 1)}
-            className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
+            className="p-1.5 sm:p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
             title="Reload Preview"
           >
-            <RotateCw className="w-4 h-4" />
+            <RotateCw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
           <button
             onClick={handleOpenInNewTab}
-            className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
-            title="Open in New Tab"
+            className="flex items-center space-x-1 px-2.5 py-1 sm:p-2 rounded-lg bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500/30 text-purple-300 hover:text-white transition-colors"
+            title="Open in Full Browser Tab"
           >
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="text-xs font-medium sm:hidden">Full Page</span>
           </button>
           <button
             onClick={toggleFullscreen}
-            className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
+            className="hidden sm:inline-flex p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition-colors"
             title="Toggle Fullscreen"
           >
             {isFullscreen ? (
@@ -140,7 +147,7 @@ export default function PreviewFrame({ htmlCode, loading = false }: PreviewFrame
       </div>
 
       {/* Main Preview Frame Container */}
-      <div className="flex-1 bg-[#050608] p-4 flex items-center justify-center overflow-auto relative">
+      <div className="flex-1 bg-[#050608] p-0 sm:p-4 flex items-center justify-center overflow-auto relative">
         {loading && (
           <div className="absolute inset-0 z-20 bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center text-center p-4">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center animate-spin mb-4 shadow-xl shadow-purple-600/30">

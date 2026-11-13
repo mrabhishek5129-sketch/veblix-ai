@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, Sparkles, Loader2, Zap } from "lucide-react";
+import { Send, Bot, User, Sparkles, Loader2, Zap, Eye, ArrowRight } from "lucide-react";
 
 interface Message {
   id?: string;
@@ -77,10 +77,11 @@ export default function ChatPanel({
             <button
               type="button"
               onClick={onViewPreview}
-              className="flex md:hidden items-center space-x-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[11px] font-bold shadow-sm"
+              className="flex md:hidden items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-md shadow-purple-900/40 active:scale-95 transition-all"
               title="View live running website"
             >
-              <span>👁️ Live Preview</span>
+              <Eye className="w-3.5 h-3.5" />
+              <span>Running Page</span>
             </button>
           )}
           <div className="hidden sm:flex items-center space-x-1.5 px-2.5 py-1 bg-purple-950/50 border border-purple-500/30 rounded-full text-purple-300 text-xs font-semibold">
@@ -131,6 +132,17 @@ export default function ChatPanel({
               }`}
             >
               <div className="whitespace-pre-wrap">{msg.content}</div>
+              {msg.role === "assistant" && onViewPreview && (
+                <button
+                  type="button"
+                  onClick={onViewPreview}
+                  className="mt-3 flex items-center justify-center space-x-2 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md shadow-purple-950/60 active:scale-95 transition-all w-full"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>👁️ Live Running Website Dekhein</span>
+                  <ArrowRight className="w-3 h-3 ml-0.5" />
+                </button>
+              )}
             </div>
           </div>
         ))}
@@ -149,6 +161,24 @@ export default function ChatPanel({
 
         <div ref={messagesEndRef} />
       </div>
+
+      {/* Mobile Sticky Bar to Jump Directly to Running Page */}
+      {onViewPreview && (
+        <div className="flex md:hidden items-center justify-between px-3 py-2 bg-gradient-to-r from-purple-950/90 via-indigo-950/90 to-purple-950/90 border-t border-purple-500/30 flex-shrink-0">
+          <div className="flex items-center space-x-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
+            <span className="text-xs font-semibold text-purple-200 truncate">Website ready hai!</span>
+          </div>
+          <button
+            type="button"
+            onClick={onViewPreview}
+            className="flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-md shadow-purple-900/60 active:scale-95 transition-transform flex-shrink-0"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Live Dekhein</span>
+          </button>
+        </div>
+      )}
 
       {/* Suggestion Chips */}
       <div className="p-2 border-t border-gray-800/60 bg-[#0c0e17] overflow-x-auto flex gap-1.5 no-scrollbar flex-shrink-0">
