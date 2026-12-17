@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       role: m.role,
       content: m.content,
     }));
-    const refined = await refineWebsiteCode(currentCode, message, historyFormatted);
+    const refined = await refineWebsiteCode(currentCode, message, historyFormatted, project.title);
 
     const nextVersionNumber = (latestVersion?.versionNumber || 1) + 1;
 
@@ -122,7 +122,10 @@ export async function POST(req: Request) {
       }),
       prisma.project.update({
         where: { id: projectId },
-        data: { updatedAt: new Date() },
+        data: {
+          ...(refined.updatedTitle ? { title: refined.updatedTitle } : {}),
+          updatedAt: new Date(),
+        },
       }),
     ]);
 
@@ -130,6 +133,7 @@ export async function POST(req: Request) {
       success: true,
       reply: aiMessage.content,
       code: refined.updatedCode,
+      updatedTitle: refined.updatedTitle,
       version: newVersion,
       remainingCredits: updatedUser.credits,
     });

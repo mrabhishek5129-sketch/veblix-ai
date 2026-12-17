@@ -28,10 +28,11 @@ export default function ChatPanel({
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const suggestionChips = [
+    "🖼️ Add real Images & Gallery",
+    "💰 Minimum affordable price rakho",
     "🎨 Change theme to Emerald Green",
-    "⭐ Add Customer Testimonials section",
-    "❓ Add FAQ Accordion section",
-    "📅 Add Booking / Contact Modal",
+    "⭐ Add Customer Testimonials",
+    "❓ Add FAQ Accordion",
   ];
 
   const scrollToBottom = () => {
@@ -202,7 +203,7 @@ export default function ChatPanel({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={loading}
-            placeholder="e.g. Change navbar color to blue..."
+            placeholder='e.g. website ka name Royal Bite rahega aur image add karo'
             className="w-full bg-gray-950 border border-gray-800 rounded-xl pl-4 pr-12 py-3 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 transition-colors"
           />
           <button

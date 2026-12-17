@@ -122,10 +122,11 @@ function BuilderContent() {
           setCredits(data.remainingCredits);
           if (updateSession) updateSession({ credits: data.remainingCredits });
 
+          const resolvedTitle = data.title || proj.title;
           setMessages([
             {
               role: "assistant",
-              content: `🎉 Website tayyar ho gayi hai **${proj.title}** ke liye!\n\nAapki running website live generate ho chuki hai. 'Running Page' tab par ya niche button click karke live website test karein. Kisi bhi badlaav ke liye AI Chat me likhein.`,
+              content: `🎉 Website tayyar ho gayi hai **${resolvedTitle}** ke liye!\n\nAapki running website live generate ho chuki hai. 'Running Page' tab par ya niche button click karke live website test karein. Kisi bhi badlaav ke liye AI Chat me likhein.`,
             },
           ]);
 
@@ -133,6 +134,7 @@ function BuilderContent() {
             prev
               ? {
                   ...prev,
+                  title: resolvedTitle,
                   versions: [data.version, ...prev.versions],
                 }
               : prev
@@ -223,6 +225,7 @@ function BuilderContent() {
           prev
             ? {
                 ...prev,
+                ...(data.updatedTitle ? { title: data.updatedTitle } : {}),
                 versions: [data.version, ...prev.versions],
               }
             : prev
@@ -275,6 +278,7 @@ function BuilderContent() {
           prev
             ? {
                 ...prev,
+                ...(data.updatedTitle ? { title: data.updatedTitle } : {}),
                 versions: [data.version, ...prev.versions],
               }
             : prev

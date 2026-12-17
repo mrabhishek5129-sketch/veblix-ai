@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generateWebsiteCode } from "@/lib/ai";
+import { resolveCleanBrandName } from "@/lib/brandExtractor";
 
 export async function POST(req: Request) {
   try {
@@ -44,23 +45,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // 3. Generate Code via AI Engine
-    const isGenericTitle =
-      !project.title ||
-      project.title === "My AI Website" ||
-      project.title === "New Website" ||
-      project.title === "My Project" ||
-      project.title.toLowerCase().startsWith("untitled");
-
-    const generated = await generateWebsiteCode(
-      prompt,
-      isGenericTitle ? undefined : project.title
-    );
-
-    const smartTitle =
-      isGenericTitle && generated.title && generated.title !== "My AI Website"
-        ? generated.title
-        : project.title;
+    // 3. Resolve clean brand title (never echo raw instructions) & Generate Code via AI Engine
+    const resolvedTitle = resolveCleanBrandName(project.title, prompt);
+    const generated = await generateWebsiteCode(prompt, resolvedTitle);
+    const smartTitle = generated.title || resolvedTitle;
 
     // 4. Atomic Database Updates (Deduct Credits, Log Transaction, Save Version v1)
     const [updatedUser, newVersion] = await prisma.$transaction([
@@ -106,6 +94,7 @@ export async function POST(req: Request) {
       success: true,
       version: newVersion,
       code: generated.code,
+      title: smartTitle,
       remainingCredits: updatedUser.credits,
     });
   } catch (error: any) {

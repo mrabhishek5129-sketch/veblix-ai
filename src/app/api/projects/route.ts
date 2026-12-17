@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { resolveCleanBrandName, isPromptLikeInstruction } from "@/lib/brandExtractor";
 
 // GET /api/projects - List user's projects with their latest version
 export async function GET() {
@@ -54,9 +55,13 @@ export async function POST(req: Request) {
       );
     }
 
+    const cleanTitle = isPromptLikeInstruction(title)
+      ? resolveCleanBrandName(title, description)
+      : title.trim();
+
     const project = await prisma.project.create({
       data: {
-        title,
+        title: cleanTitle,
         description: description || "",
         userId,
       },

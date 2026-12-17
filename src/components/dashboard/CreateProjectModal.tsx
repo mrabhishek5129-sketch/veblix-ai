@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, X, Loader2, ArrowRight, Wand2 } from "lucide-react";
+import { resolveCleanBrandName, isPromptLikeInstruction } from "@/lib/brandExtractor";
 
 interface CreateProjectModalProps {
   isOpen: boolean;
@@ -13,54 +14,8 @@ interface CreateProjectModalProps {
 }
 
 function extractProjectTitle(prompt: string): string {
-  const text = prompt.trim();
-  if (!text) return "";
-
-  // 1. Quoted names: "Brew Cafe" or 'Royal Gym'
-  const quoteMatch = text.match(/["']([^"']{2,40})["']/);
-  if (quoteMatch?.[1]) return quoteMatch[1].trim();
-
-  // 2. Named / called pattern
-  const namedMatch = text.match(/(?:named|called|title|name\s+is|branding)\s+["']?([A-Za-z0-9\s&'-]{2,35})/i);
-  if (namedMatch?.[1]) {
-    const cleaned = namedMatch[1].split(/[.,!?\n]|with|and|having|including/i)[0].trim();
-    if (cleaned.length >= 2) return cleaned;
-  }
-
-  // 3. Hindi 'ke liye' pattern (e.g. 'Coffee shop ke liye website')
-  const hindiMatch = text.match(/^(.+?)\s+ke\s+liye\b/i);
-  if (hindiMatch?.[1]) {
-    const cleaned = hindiMatch[1].trim();
-    if (cleaned.length >= 2 && cleaned.length <= 40) return cleaned;
-  }
-
-  // 4. "for <business name>" pattern (e.g. "website for Italian Restaurant")
-  const forMatch = text.match(/(?:website|web\s*app|site|landing\s*page|portfolio)\s+(?:for|of)\s+([A-Za-z0-9\s&'-]{2,40})/i);
-  if (forMatch?.[1]) {
-    const cleaned = forMatch[1].split(/[.,!?\n]|with|and|having|including/i)[0].trim();
-    if (cleaned.length >= 2) return cleaned;
-  }
-
-  // 5. "create/build/make a <business name> website"
-  const createMatch = text.match(/(?:create|build|make|design|generate)\s+(?:a|an)?\s*(?:modern|responsive|beautiful|creative|clean|full\s*stack)?\s*([A-Za-z0-9\s&'-]{2,40})\s+(?:website|web\s*app|site|landing\s*page|app)/i);
-  if (createMatch?.[1]) {
-    const cleaned = createMatch[1].trim();
-    if (cleaned.length >= 2) return cleaned;
-  }
-
-  // 6. Intelligent word extraction
-  const stopWords = new Set(["create", "build", "make", "design", "generate", "a", "an", "the", "for", "with", "and", "in", "of", "to", "modern", "responsive", "website", "site", "page", "app", "beautiful", "clean", "simple"]);
-  const words = text
-    .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "")
-    .split(/\s+/)
-    .filter((w) => !stopWords.has(w.toLowerCase()));
-
-  if (words.length > 0) {
-    const titleWords = words.slice(0, 3).map((w) => w.charAt(0).toUpperCase() + w.slice(1));
-    return titleWords.join(" ");
-  }
-
-  return "My Project";
+  if (!prompt.trim()) return "";
+  return resolveCleanBrandName(undefined, prompt);
 }
 
 export default function CreateProjectModal({
@@ -93,9 +48,9 @@ export default function CreateProjectModal({
     e.preventDefault();
 
     const finalTitle =
-      title.trim() ||
-      extractProjectTitle(description) ||
-      "New Website";
+      isCustomTitle && title.trim() && !isPromptLikeInstruction(title)
+        ? title.trim()
+        : resolveCleanBrandName(title, description) || "New Website";
 
     setError("");
     setLoading(true);
